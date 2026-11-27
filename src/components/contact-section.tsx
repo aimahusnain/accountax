@@ -100,7 +100,7 @@ export function ContactSection() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Button
                 type="submit"
-                className="h-9 rounded-none bg-[#1b294b] px-5 text-xs text-white hover:bg-[#293861]"
+                className="h-9 rounded-none bg-black px-5 text-xs text-white hover:bg-black"
               >
                 Send message
               </Button>
@@ -114,7 +114,7 @@ export function ContactSection() {
             <a
               key={label}
               href={href}
-              className="group flex flex-col items-start rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141416]"
+              className="group flex flex-col items-start rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
             >
               <span className="grid size-8 place-items-center rounded-[9px] border border-[#a7a8ac] transition-colors group-hover:bg-white/60">
                 <Icon aria-hidden="true" className="size-4" strokeWidth={1.6} />

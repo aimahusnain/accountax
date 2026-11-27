@@ -62,10 +62,10 @@ export default function Page() {
                 href="/sign-up"
                 className="inline-flex min-h-11 items-center justify-center bg-white px-6 text-[13px] font-semibold text-[#151515] transition-colors hover:bg-[#e8e8e8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                Get started
+                Book free demo
               </a>
               <a
-                href="mailto:hello@afternoon.studio?subject=Book%20a%20demo"
+                href="/sign-up"
                 className="inline-flex min-h-11 items-center justify-center border border-white/25 px-6 text-[13px] font-semibold text-white transition-colors hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 Book a demo

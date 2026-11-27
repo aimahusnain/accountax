@@ -1,10 +1,12 @@
+import Link from "next/link"
+
 const footerColumns = [
   {
     title: "Product",
     links: [
       { label: "Overview", href: "/#hero-title" },
       { label: "Features", href: "/#features" },
-      { label: "Pricing", href: "mailto:hello@afternoon.studio?subject=Pricing" },
+      { label: "Pricing", href: "/#pricing" },
       { label: "Sign in", href: "/sign-in" },
     ],
   },
@@ -20,9 +22,9 @@ const footerColumns = [
     title: "Resources",
     links: [
       { label: "FAQs", href: "/#faq-title" },
-      { label: "Support", href: "mailto:hello@afternoon.studio?subject=Support" },
-      { label: "Book a demo", href: "mailto:hello@afternoon.studio?subject=Book%20a%20demo" },
-      { label: "Create account", href: "/sign-up" },
+      { label: "Support", href: "/contact" },
+      { label: "Book a demo", href: "/sign-up" },
+      { label: "Book free demo", href: "/sign-up" },
     ],
   },
 ]
@@ -43,10 +45,10 @@ export function Footer() {
               href="/sign-up"
               className="inline-flex min-h-10 items-center justify-center bg-[#151515] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#303033] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#151515]"
             >
-              Get started
+              Book free demo
             </a>
             <a
-              href="mailto:hello@afternoon.studio?subject=Book%20a%20demo"
+              href="/sign-up"
               className="inline-flex min-h-10 items-center justify-center border border-[#9b9ca0] px-5 text-xs font-medium text-[#141416] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#151515]"
             >
               Book a demo
@@ -59,13 +61,13 @@ export function Footer() {
         <div className="mx-auto max-w-[884px]">
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 sm:gap-8">
             <div className="col-span-2 sm:col-span-1">
-              <a
+              <Link
                 href="/#hero-title"
                 className="inline-flex items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 <span aria-hidden="true" className="size-5 rounded-[6px] bg-white" />
                 <span className="text-[15px] font-semibold tracking-[-0.04em]">AccounTax</span>
-              </a>
+              </Link>
               <p className="mt-3 max-w-[180px] text-xs leading-5 text-white/55">
                 Invoicing, expenses, payroll, and reports — all in one calm place.
               </p>

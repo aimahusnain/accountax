@@ -1,9 +1,10 @@
 import Link from "next/link"
 import type { Metadata } from "next"
+import { SignUpForm } from "@/components/sign-up-form"
 
 export const metadata: Metadata = {
-  title: "Sign up — AccounTax",
-  description: "Create your AccounTax account and get your books in order.",
+  title: "Book a free demo — AccounTax",
+  description: "Book a free AccounTax demo and see it in action.",
 }
 
 export default function SignUpPage() {
@@ -21,85 +22,13 @@ export default function SignUpPage() {
         </Link>
 
         <h1 className="mt-8 text-[clamp(1.6rem,4vw,2rem)] leading-tight tracking-tighter text-[#141416]">
-          Create your account
+          Book a free demo
         </h1>
         <p className="mt-2 text-sm leading-6 text-[#66676a]">
-          Start tracking invoices, expenses, and payroll in minutes.
+          Tell us about your team and we&apos;ll walk you through AccounTax.
         </p>
 
-        <form className="mt-8 flex flex-col gap-4" action="#">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="name" className="text-[13px] font-medium text-[#141416]">
-              Full name
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              required
-              placeholder="Alex Rivera"
-              className="h-11 rounded-md border border-[#d6d7da] bg-white px-3 text-sm placeholder:text-[#a3a4a6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#151515]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="email" className="text-[13px] font-medium text-[#141416]">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              placeholder="you@company.com"
-              className="h-11 rounded-md border border-[#d6d7da] bg-white px-3 text-sm placeholder:text-[#a3a4a6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#151515]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="password" className="text-[13px] font-medium text-[#141416]">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              placeholder="At least 8 characters"
-              className="h-11 rounded-md border border-[#d6d7da] bg-white px-3 text-sm placeholder:text-[#a3a4a6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#151515]"
-            />
-          </div>
-
-          <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#66676a]">
-            <input
-              type="checkbox"
-              required
-              className="mt-0.5 size-4 accent-[#151515]"
-            />
-            <span>
-              I agree to the{" "}
-              <a href="#" className="text-[#141416] underline-offset-4 hover:underline">
-                Terms
-              </a>{" "}
-              and{" "}
-              <a href="#" className="text-[#141416] underline-offset-4 hover:underline">
-                Privacy Policy
-              </a>
-              .
-            </span>
-          </label>
-
-          <button
-            type="submit"
-            className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-md bg-[#151515] text-sm font-semibold text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#151515]"
-          >
-            Create account
-          </button>
-        </form>
+        <SignUpForm />
 
         <p className="mt-6 text-center text-[13px] text-[#66676a]">
           Already have an account?{" "}

@@ -6,8 +6,8 @@ import { Menu, X } from "lucide-react"
 const menuItems = [
   { label: "Product", href: "/#hero-title" },
   { label: "Features", href: "/#features" },
-  { label: "Pricing", href: "mailto:hello@afternoon.studio?subject=Pricing" },
-  { label: "Docs", href: "mailto:hello@afternoon.studio?subject=Documentation" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "Docs", href: "/contact" },
 ]
 
 function closeMobileMenu(event: MouseEvent<HTMLAnchorElement>) {
@@ -25,7 +25,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#151515] text-white">
       <div className="relative flex h-15.5 w-full items-center justify-between px-5 lg:px-35">
-        <a href="#hero-title" className="inline-flex items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+        <a href="/" className="inline-flex items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
           <span aria-hidden="true" className="size-5 rounded-[6px] bg-white" />
           <span className="text-[20px] font-semibold tracking-[-0.04em]">AccounTax</span>
         </a>
@@ -53,7 +53,7 @@ export function SiteHeader() {
             href="/sign-up"
             className="inline-flex h-9 items-center justify-center bg-white px-4 text-[15px] font-medium text-[#151515] transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            Get started
+            Book free demo
           </a>
         </div>
 
@@ -91,7 +91,7 @@ export function SiteHeader() {
               onClick={closeMobileMenu}
               className="mt-1 flex min-h-11 items-center justify-center bg-white px-4 text-sm font-medium text-[#151515] transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Get started
+              Book free demo
             </a>
           </nav>
         </details>

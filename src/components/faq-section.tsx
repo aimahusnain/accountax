@@ -72,7 +72,7 @@ export function FAQSection() {
             A few quick answers to help your team get moving.
           </p>
           <a
-            href="mailto:hello@afternoon.studio?subject=Support%20question"
+            href="/contact"
             className="mt-5 inline-flex min-h-8 items-center gap-1 text-xs font-medium transition-colors hover:text-[#606268] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141416]"
           >
             Contact support

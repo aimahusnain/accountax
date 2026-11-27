@@ -4,7 +4,7 @@ export function TestimonialSection() {
   return (
     <section
       aria-labelledby="customer-quote"
-      className="bg-[#f7f8fa] px-5 py-20 text-[#111214] sm:py-24"
+      className="bg-[#151515] px-5 py-20 text-white sm:py-24"
     >
       <div className="mx-auto flex max-w-[760px] flex-col items-center text-center">
         <span
@@ -30,8 +30,8 @@ export function TestimonialSection() {
               className="size-10 rounded-full object-cover"
             />
             <div className="text-left">
-              <cite className="block text-[12px] font-semibold not-italic">Lena Ortiz</cite>
-              <p className="mt-0.5 text-[11px] text-[#606268]">Head of growth, Fernway</p>
+              <cite className="block text-[12px] font-semibold not-italic text-white">Lena Ortiz</cite>
+              <p className="mt-0.5 text-[11px] text-white/60">Head of growth, Fernway</p>
             </div>
           </footer>
         </blockquote>
