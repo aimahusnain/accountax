@@ -38,7 +38,7 @@ export function PricingPlan() {
               Used by more than 500 Businesses in Pakistan
             </p>
             <a
-              href="/sign-up"
+              href="/contact"
               className="inline-flex min-h-10 items-center justify-center border border-white/25 px-5 text-xs font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               Free Demo
@@ -73,7 +73,7 @@ export function PricingPlan() {
               ))}
             </ul>
             <a
-              href="/sign-up"
+              href="/contact"
               className="mt-8 inline-flex min-h-11 w-full items-center justify-center bg-white px-6 text-xs font-semibold tracking-[0.04em] text-[#151515] transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               GET STARTED

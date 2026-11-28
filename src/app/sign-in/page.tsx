@@ -33,7 +33,7 @@ export default function SignInPage() {
         <p className="mt-6 text-center text-[13px] text-[#66676a]">
           Don&apos;t have an account?{" "}
           <Link
-            href="/sign-up"
+            href="/contact"
             className="font-medium text-[#141416] underline-offset-4 transition-colors hover:underline"
           >
             Book a free demo

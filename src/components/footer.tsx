@@ -23,8 +23,8 @@ const footerColumns = [
     links: [
       { label: "FAQs", href: "/#faq-title" },
       { label: "Support", href: "/contact" },
-      { label: "Book a demo", href: "/sign-up" },
-      { label: "Book free demo", href: "/sign-up" },
+      { label: "Book a demo", href: "/contact" },
+      { label: "Book free demo", href: "/contact" },
     ],
   },
 ]
@@ -42,13 +42,13 @@ export function Footer() {
           </h2>
           <div className="flex flex-wrap gap-3">
             <a
-              href="/sign-up"
+              href="/contact"
               className="inline-flex min-h-10 items-center justify-center bg-[#151515] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#303033] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#151515]"
             >
               Book free demo
             </a>
             <a
-              href="/sign-up"
+              href="/contact"
               className="inline-flex min-h-10 items-center justify-center border border-[#9b9ca0] px-5 text-xs font-medium text-[#141416] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#151515]"
             >
               Book a demo

@@ -50,7 +50,7 @@ export function SiteHeader() {
             Sign in
           </a>
           <a
-            href="/sign-up"
+            href="/contact"
             className="inline-flex h-9 items-center justify-center bg-white px-4 text-[15px] font-medium text-[#151515] transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             Book free demo
@@ -87,7 +87,7 @@ export function SiteHeader() {
               Sign in
             </a>
             <a
-              href="/sign-up"
+              href="/contact"
               onClick={closeMobileMenu}
               className="mt-1 flex min-h-11 items-center justify-center bg-white px-4 text-sm font-medium text-[#151515] transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
