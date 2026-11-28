@@ -89,7 +89,7 @@ export function LaunchOverview() {
     <section
       id="features"
       aria-labelledby="launch-overview-title"
-      className="bg-[#eff0f3] px-5 py-20 text-[#141416] sm:px-120 sm:py-24 lg:py-28"
+      className="bg-[#eff0f3] px-5 py-20 text-[#141416] xxl:px-50 sm:py-24 lg:py-28"
     >
       <div className="max-w-full">
         <div className="flex items-center justify-center flex-col text-center mb-8">

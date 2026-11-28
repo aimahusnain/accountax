@@ -11,24 +11,87 @@ type Step = "email" | "otp" | "success"
 export function ForgotPasswordForm() {
   const [step, setStep] = useState<Step>("email")
   const [email, setEmail] = useState("")
+  const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isResending, setIsResending] = useState(false)
 
-  function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (isSubmitting) return
-    setIsSubmitting(true)
-    const data = new FormData(event.currentTarget)
-    setEmail(String(data.get("email") ?? ""))
-    setStep("otp")
-    setIsSubmitting(false)
+  async function sendCode(targetEmail: string) {
+    const res = await fetch("/api/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: targetEmail }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(data.error ?? "Failed to send code")
   }
 
-  function handleOtpSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isSubmitting) return
     setIsSubmitting(true)
-    setStep("success")
+    setError(null)
+
+    const data = new FormData(event.currentTarget)
+    const targetEmail = String(data.get("email") ?? "")
+
+    try {
+      await sendCode(targetEmail)
+      setEmail(targetEmail)
+      setStep("otp")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to send code")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleOtpSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (isSubmitting) return
+    setIsSubmitting(true)
+    setError(null)
+
+    const data = new FormData(event.currentTarget)
+    const password = String(data.get("password") ?? "")
+    const confirmPassword = String(data.get("confirmPassword") ?? "")
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match")
+      setIsSubmitting(false)
+      return
+    }
+
+    try {
+      const res = await fetch("/api/forgot-password/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          otp: data.get("otp"),
+          password,
+        }),
+      })
+      const result = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(result.error ?? "Verification failed")
+      setStep("success")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Verification failed")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleResend() {
+    if (isResending) return
+    setIsResending(true)
+    setError(null)
+    try {
+      await sendCode(email)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to resend code")
+    } finally {
+      setTimeout(() => setIsResending(false), 1500)
+    }
   }
 
   if (step === "success") {
@@ -108,6 +171,12 @@ export function ForgotPasswordForm() {
           />
         </div>
 
+        {error && (
+          <p role="alert" className="text-[13px] text-red-600">
+            {error}
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={isSubmitting}
@@ -119,7 +188,10 @@ export function ForgotPasswordForm() {
         <div className="flex items-center justify-between text-[12px] text-[#66676a]">
           <button
             type="button"
-            onClick={() => setStep("email")}
+            onClick={() => {
+              setStep("email")
+              setError(null)
+            }}
             className="transition-colors hover:text-[#141416]"
           >
             Use a different email
@@ -127,10 +199,7 @@ export function ForgotPasswordForm() {
           <button
             type="button"
             disabled={isResending}
-            onClick={() => {
-              setIsResending(true)
-              setTimeout(() => setIsResending(false), 1500)
-            }}
+            onClick={handleResend}
             className="transition-colors hover:text-[#141416] disabled:opacity-60"
           >
             {isResending ? "Sent" : "Resend code"}
@@ -156,6 +225,12 @@ export function ForgotPasswordForm() {
           className={inputClass}
         />
       </div>
+
+      {error && (
+        <p role="alert" className="text-[13px] text-red-600">
+          {error}
+        </p>
+      )}
 
       <button
         type="submit"
