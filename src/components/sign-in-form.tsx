@@ -32,7 +32,7 @@ export function SignInForm() {
       return
     }
 
-    router.push("/")
+    router.push("/dashboard")
     router.refresh()
   }
 
@@ -40,7 +40,7 @@ export function SignInForm() {
     <div className="mt-8 flex flex-col gap-4">
       <button
         type="button"
-        onClick={() => signIn("google")}
+        onClick={() => signIn("google", { redirectTo: "/dashboard" })}
         className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-[#d6d7da] bg-white text-sm font-semibold text-[#141416] transition-colors hover:bg-[#eff0f3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#151515]"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4">

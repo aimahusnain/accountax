@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import { integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 export const users = sqliteTable("user", {
   id: text("id")
@@ -37,6 +37,31 @@ export const sessions = sqliteTable("session", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   expires: integer("expires", { mode: "timestamp_ms" }).notNull(),
+})
+
+export const chartOfAccounts = sqliteTable("chart_of_accounts", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("userId")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  code: text("code").notNull().default(""),
+  name: text("name").notNull(),
+  accountType: text("account_type").notNull(),
+  detailType: text("detail_type").notNull(),
+  openingBalance: real("opening_balance").notNull().default(0),
+  bankBalance: real("bank_balance"),
+  isSubaccount: integer("is_subaccount", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  parentAccount: text("parent_account"),
+  isLocked: integer("is_locked", { mode: "boolean" }).notNull().default(false),
+  balanceAsOf: text("balance_as_of"),
+  description: text("description"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 })
 
 export const verificationTokens = sqliteTable(

@@ -2,6 +2,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react"
 import { ContactForm } from "@/components/contact-form"
+import { redirectIfAuthed } from "@/lib/require-guest"
 
 export const metadata: Metadata = {
   title: "Contact us — AccounTax",
@@ -35,7 +36,11 @@ const contactOptions = [
   },
 ]
 
-export default function ContactPage() {
+export const instant = false
+
+export default async function ContactPage() {
+  await redirectIfAuthed()
+
   return (
     <main className="flex flex-1 items-center justify-center px-5 py-16">
       <div className="w-full max-w-3xl rounded-[14px] border border-black/5 bg-white p-8 text-[#141416] shadow-[0_8px_18px_rgba(0,0,0,0.08)] sm:p-10">

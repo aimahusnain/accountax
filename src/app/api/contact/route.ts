@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { transporter } from "@/lib/mailer"
+import { rateLimit } from "@/lib/rate-limit"
 
 function escapeHtml(value: string) {
   return value
@@ -11,6 +12,13 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!rateLimit(req, "contact", 5, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { error: "Too many messages. Please try again later." },
+      { status: 429 }
+    )
+  }
+
   try {
     const { name, email, companyCode, message } = await req.json()
 

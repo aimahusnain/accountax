@@ -4,8 +4,16 @@ import bcrypt from "bcryptjs"
 import { and, eq, gt } from "drizzle-orm"
 import { db } from "@/db"
 import { users, verificationTokens } from "@/db/schema"
+import { rateLimit } from "@/lib/rate-limit"
 
 export async function POST(req: NextRequest) {
+  if (!rateLimit(req, "forgot-password-verify", 10, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { error: "Too many attempts. Please try again later." },
+      { status: 429 }
+    )
+  }
+
   try {
     const { email, otp, password } = await req.json()
     const normalizedEmail = String(email ?? "").trim().toLowerCase()

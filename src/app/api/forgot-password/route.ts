@@ -4,10 +4,18 @@ import { eq } from "drizzle-orm"
 import { db } from "@/db"
 import { users, verificationTokens } from "@/db/schema"
 import { transporter } from "@/lib/mailer"
+import { rateLimit } from "@/lib/rate-limit"
 
 const OTP_TTL_MS = 10 * 60 * 1000
 
 export async function POST(req: NextRequest) {
+  if (!rateLimit(req, "forgot-password", 5, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again later." },
+      { status: 429 }
+    )
+  }
+
   try {
     const { email } = await req.json()
     const normalizedEmail = String(email ?? "").trim().toLowerCase()

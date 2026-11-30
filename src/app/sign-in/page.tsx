@@ -1,13 +1,18 @@
 import Link from "next/link"
 import type { Metadata } from "next"
 import { SignInForm } from "@/components/sign-in-form"
+import { redirectIfAuthed } from "@/lib/require-guest"
 
 export const metadata: Metadata = {
   title: "Sign in — AccounTax",
   description: "Sign in to your AccounTax account.",
 }
 
-export default function SignInPage() {
+export const instant = false
+
+export default async function SignInPage() {
+  await redirectIfAuthed()
+
   return (
     <main className="flex flex-1 items-center justify-center px-5 py-16">
       <div className="w-full max-w-md rounded-[14px] border border-black/5 bg-white p-8 text-[#141416] shadow-[0_8px_18px_rgba(0,0,0,0.08)] sm:p-10">

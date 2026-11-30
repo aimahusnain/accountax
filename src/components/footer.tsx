@@ -1,4 +1,7 @@
+"use client"
+
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 const footerColumns = [
   {
@@ -30,6 +33,12 @@ const footerColumns = [
 ]
 
 export function Footer() {
+  const pathname = usePathname()
+
+  if (pathname?.startsWith("/dashboard")) {
+    return null
+  }
+
   return (
     <>
       <section

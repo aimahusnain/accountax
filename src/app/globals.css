@@ -135,3 +135,7 @@
     @apply font-sans;
   }
 }
+
+html.dark body {
+  background-color: var(--background);
+}
