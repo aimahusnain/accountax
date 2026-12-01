@@ -7,8 +7,7 @@ export type CoaColumnId =
   | "accountType"
   | "detailType"
   | "description"
-  | "quickBooksBalance"
-  | "bankBalance"
+  | "balance"
 
 export const COA_COLUMNS: {
   id: CoaColumnId
@@ -19,8 +18,7 @@ export const COA_COLUMNS: {
   { id: "accountType", label: "Account type" },
   { id: "detailType", label: "Detail type" },
   { id: "description", label: "Description" },
-  { id: "quickBooksBalance", label: "QuickBooks balance", align: "right" },
-  { id: "bankBalance", label: "Bank balance", align: "right" },
+  { id: "balance", label: "Balance", align: "right" },
 ]
 
 export type CoaDensity = "cozy" | "compact"
@@ -41,7 +39,7 @@ const DEFAULT_VIEW: CoaViewSettings = {
   pageSize: 75,
   density: "cozy",
   columnOrder: COA_COLUMNS.map((c) => c.id),
-  hiddenColumns: ["description", "bankBalance"],
+  hiddenColumns: ["description"],
 }
 
 const VALID_IDS = new Set<string>(COA_COLUMNS.map((c) => c.id))
@@ -50,11 +48,16 @@ function parseView(raw: string | null): CoaViewSettings {
   if (!raw) return DEFAULT_VIEW
   try {
     const parsed = JSON.parse(raw) as Partial<CoaViewSettings>
-    const columnOrder = Array.isArray(parsed.columnOrder)
+    const savedOrder = Array.isArray(parsed.columnOrder)
       ? parsed.columnOrder.filter(
           (id): id is CoaColumnId => typeof id === "string" && VALID_IDS.has(id)
         )
-      : DEFAULT_VIEW.columnOrder
+      : []
+    // Append columns added since the prefs were saved.
+    const columnOrder = [
+      ...savedOrder,
+      ...COA_COLUMNS.map((c) => c.id).filter((id) => !savedOrder.includes(id)),
+    ]
     const hiddenColumns = Array.isArray(parsed.hiddenColumns)
       ? parsed.hiddenColumns.filter(
           (id): id is CoaColumnId => typeof id === "string" && VALID_IDS.has(id)

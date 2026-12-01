@@ -13,6 +13,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { auth } from "@/auth"
+import { getCompanyName } from "@/lib/company"
 import { DashboardTheme, ThemeToggle } from "@/components/dashboard-theme"
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default async function DashboardPage() {
     email: session.user.email ?? "",
     avatar: session.user.image,
     role: session.user.role,
+    companyName: await getCompanyName(session.user.companyId),
   }
 
   return (

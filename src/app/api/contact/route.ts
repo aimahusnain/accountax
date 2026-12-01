@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { transporter } from "@/lib/mailer"
 import { rateLimit } from "@/lib/rate-limit"
+import { auth } from "@/auth"
 
 function escapeHtml(value: string) {
   return value
@@ -20,7 +21,19 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { name, email, companyCode, message } = await req.json()
+    const body = await req.json().catch(() => ({}))
+    const session = await auth()
+
+    // Signed-in users (e.g. dashboard support form) are identified by their
+    // session; the public form falls back to the submitted fields.
+    const name = String(session?.user?.name ?? body?.name ?? "").trim()
+    const email = String(session?.user?.email ?? body?.email ?? "")
+      .trim()
+      .toLowerCase()
+    const companyCode = body?.companyCode ? String(body.companyCode) : null
+    const subject = body?.subject ? String(body.subject).slice(0, 200) : null
+    const category = body?.category ? String(body.category).slice(0, 100) : null
+    const message = String(body?.message ?? "")
 
     if (!name || !email || !message) {
       return NextResponse.json(
@@ -29,16 +42,20 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const safeName = escapeHtml(String(name))
-    const safeEmail = escapeHtml(String(email))
-    const safeCompanyCode = companyCode ? escapeHtml(String(companyCode)) : "—"
-    const safeMessage = escapeHtml(String(message)).replace(/\n/g, "<br>")
+    const safeName = escapeHtml(name)
+    const safeEmail = escapeHtml(email)
+    const safeCompanyCode = companyCode ? escapeHtml(companyCode) : "—"
+    const safeSubject = subject ? escapeHtml(subject) : "—"
+    const safeCategory = category ? escapeHtml(category) : "General"
+    const safeMessage = escapeHtml(message).replace(/\n/g, "<br>")
+    const headerName = name.replace(/[\r\n]+/g, " ")
+    const headerCategory = (category ?? "contact").replace(/[\r\n]+/g, " ")
 
     await transporter.sendMail({
       from: `"AccounTax Website" <${process.env.EMAIL_USER}>`,
       replyTo: email,
       to: process.env.EMAIL_USER,
-      subject: `New contact request from ${name}`,
+      subject: `New ${headerCategory} from ${headerName}`,
       html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
         <header style="background-color: #151515; padding: 20px; text-align: center;">
@@ -47,7 +64,9 @@ export async function POST(req: NextRequest) {
         <div style="padding: 20px;">
           <p style="font-size: 16px; color: #333;"><strong>Name:</strong> ${safeName}</p>
           <p style="font-size: 16px; color: #333;"><strong>Email:</strong> ${safeEmail}</p>
-          <p style="font-size: 16px; color: #333;"><strong>Company code:</strong> ${safeCompanyCode}</p>
+          <p style="font-size: 16px; color: #333;"><strong>Company:</strong> ${safeCompanyCode}</p>
+          <p style="font-size: 16px; color: #333;"><strong>Category:</strong> ${safeCategory}</p>
+          <p style="font-size: 16px; color: #333;"><strong>Subject:</strong> ${safeSubject}</p>
           <p style="font-size: 16px; color: #333;"><strong>Message:</strong><br>${safeMessage}</p>
         </div>
         <footer style="background-color: #f5f5f5; padding: 10px; text-align: center;">

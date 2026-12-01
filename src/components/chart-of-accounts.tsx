@@ -252,16 +252,10 @@ export function ChartOfAccountsDashboard({
           <span className="block max-w-56 truncate text-muted-foreground">{text}</span>
         )
       }
-      case "quickBooksBalance":
+      case "balance":
         return (
           <span className="tabular-nums text-foreground">
-            {currency.format(account.quickBooksBalance)}
-          </span>
-        )
-      case "bankBalance":
-        return (
-          <span className="tabular-nums text-foreground">
-            {account.bankBalance == null ? "—" : currency.format(account.bankBalance)}
+            {currency.format(account.balance)}
           </span>
         )
     }
@@ -387,8 +381,7 @@ export function ChartOfAccountsDashboard({
       "Detail type",
       "Description",
       "Currency",
-      "QuickBooks balance",
-      "Bank balance",
+      "Balance",
     ]
     const lines = orderedRows.map(({ account }) => [
       account.code,
@@ -397,8 +390,7 @@ export function ChartOfAccountsDashboard({
       account.detailType,
       account.description ?? "",
       "USD",
-      account.quickBooksBalance,
-      account.bankBalance ?? "",
+      account.balance,
     ])
     const csv = [header, ...lines]
       .map((row) => row.map(escapeCell).join(","))
@@ -429,7 +421,7 @@ export function ChartOfAccountsDashboard({
               Review account types, detail categories, and balances in one place.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -792,10 +784,10 @@ export function ChartOfAccountsDashboard({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[640px] border-collapse text-left text-sm sm:min-w-[720px]">
               <thead className="bg-background/70 text-xs font-medium text-muted-foreground">
                 <tr className="border-b border-border">
-                  <th scope="col" className="w-12 px-4 py-3.5">
+                  <th scope="col" className="w-10 px-3 py-3.5 sm:w-12 sm:px-4">
                     <Checkbox
                       aria-label="Select all accounts on this page"
                       checked={allVisibleSelected}
@@ -803,14 +795,14 @@ export function ChartOfAccountsDashboard({
                       onCheckedChange={toggleAllVisible}
                     />
                   </th>
-                  <th scope="col" className="min-w-64 px-4 py-3.5 font-medium">Name</th>
+                  <th scope="col" className="min-w-48 px-3 py-3.5 font-medium sm:min-w-64 sm:px-4">Name</th>
                   {visibleColumns.map((column) => {
                     const meta = COLUMN_META.get(column)
                     return (
                       <th
                         key={column}
                         scope="col"
-                        className={`px-4 py-3.5 font-medium ${meta?.align === "right" ? "text-right" : ""}`}
+                        className={`px-3 py-3.5 font-medium sm:px-4 ${meta?.align === "right" ? "text-right" : ""}`}
                       >
                         {column === "detailType" ? (
                           <span className="inline-flex items-center gap-2">
@@ -823,7 +815,7 @@ export function ChartOfAccountsDashboard({
                       </th>
                     )
                   })}
-                  <th scope="col" className="min-w-40 px-4 py-3.5 text-right font-medium">Action</th>
+                  <th scope="col" className="min-w-32 px-3 py-3.5 text-right font-medium sm:min-w-40 sm:px-4">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/80">
@@ -832,7 +824,7 @@ export function ChartOfAccountsDashboard({
                   const isOpen = !collapsedIds.has(account.id)
                   return (
                   <tr key={account.id} className="group transition-colors hover:bg-accent/30">
-                    <td className={`px-4 ${cellPad}`}>
+                    <td className={`px-3 ${cellPad} sm:px-4`}>
                       <Checkbox
                         aria-label={`Select ${account.name}`}
                         checked={selectedIds.includes(account.id)}
@@ -840,7 +832,7 @@ export function ChartOfAccountsDashboard({
                       />
                     </td>
                     <td
-                      className={`px-4 font-medium text-foreground ${cellPad}`}
+                      className={`px-3 font-medium text-foreground ${cellPad} sm:px-4`}
                       style={depth > 0 ? { paddingLeft: `${1 + depth * 1.25}rem` } : undefined}
                     >
                       <span className="flex items-center gap-2">
@@ -880,12 +872,12 @@ export function ChartOfAccountsDashboard({
                     {visibleColumns.map((column) => (
                       <td
                         key={column}
-                        className={`px-4 ${cellPad} ${COLUMN_META.get(column)?.align === "right" ? "text-right" : ""}`}
+                        className={`px-3 ${cellPad} sm:px-4 ${COLUMN_META.get(column)?.align === "right" ? "text-right" : ""}`}
                       >
                         {renderColumnCell(account, column)}
                       </td>
                     ))}
-                    <td className={`px-4 ${cellPad} text-right`}>
+                    <td className={`px-3 ${cellPad} text-right sm:px-4`}>
                       <div className="flex items-center justify-end gap-1">
                         <button type="button" onClick={() => setRegisterAccount(account)} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                           View register <ChevronDown aria-hidden="true" className="size-3.5" />
@@ -897,7 +889,7 @@ export function ChartOfAccountsDashboard({
                 })}
                 {visibleRows.length === 0 && (
                   <tr>
-                    <td colSpan={3 + visibleColumns.length} className="px-4 py-14 text-center text-sm text-muted-foreground">
+                    <td colSpan={3 + visibleColumns.length} className="px-3 py-14 text-center text-sm text-muted-foreground sm:px-4">
                       No accounts match those filters.
                     </td>
                   </tr>

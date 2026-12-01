@@ -22,12 +22,16 @@ import {
 
 export function TeamSwitcher({
   teams,
+  addHref = "/contact",
+  addLabel = "Add company",
 }: {
   teams: {
     name: string
     logo: React.ElementType
     plan: string
   }[]
+  addHref?: string
+  addLabel?: string
 }) {
   const router = useRouter()
   const { isMobile } = useSidebar()
@@ -66,7 +70,7 @@ export function TeamSwitcher({
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Teams
+                Companies
               </DropdownMenuLabel>
               {teams.map((team) => (
                 <DropdownMenuItem
@@ -84,13 +88,13 @@ export function TeamSwitcher({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="gap-2 p-2"
-              onClick={() => router.push("/contact")}
+              onClick={() => router.push(addHref)}
             >
               <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                 <Plus className="size-4" />
               </div>
               <div className="font-medium text-muted-foreground">
-                Add team
+                {addLabel}
               </div>
             </DropdownMenuItem>
           </DropdownMenuContent>

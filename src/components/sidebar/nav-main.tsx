@@ -22,6 +22,7 @@ import {
 export function NavMain({
   items,
   bookmarks = [],
+  links = [],
 }: {
   items: {
     title: string
@@ -36,6 +37,11 @@ export function NavMain({
   bookmarks?: {
     title: string
     url: string
+  }[]
+  links?: {
+    title: string
+    url: string
+    icon?: LucideIcon
   }[]
 }) {
   return (
@@ -71,6 +77,20 @@ export function NavMain({
               </SidebarMenuSub>
             </CollapsibleContent>
           </Collapsible>
+        ))}
+        {links.map((link) => (
+          <SidebarMenuItem key={link.url}>
+            <SidebarMenuButton
+              tooltip={link.title}
+              render={
+                link.url === "#" ? undefined : <Link href={link.url} />
+              }
+              disabled={link.url === "#"}
+            >
+              {link.icon && <link.icon />}
+              <span>{link.title}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         ))}
       </SidebarMenu>
       </SidebarGroup>

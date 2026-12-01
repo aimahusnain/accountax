@@ -19,6 +19,7 @@ import {
 import { auth } from "@/auth"
 import { hasPermission } from "@/lib/rbac"
 import { getAllSettings, SETTING_DEFS } from "@/lib/settings"
+import { getCompanyName } from "@/lib/company"
 import { SettingsForm } from "@/components/settings-form"
 import { DashboardTheme, ThemeToggle } from "@/components/dashboard-theme"
 
@@ -44,6 +45,7 @@ export default async function SettingsPage() {
     email: session.user.email ?? "",
     avatar: session.user.image,
     role: session.user.role,
+    companyName: await getCompanyName(session.user.companyId),
   }
 
   const values = await getAllSettings()

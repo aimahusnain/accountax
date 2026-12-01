@@ -11,8 +11,7 @@ export type Account = {
   name: string
   accountType: AccountType
   detailType: string
-  quickBooksBalance: number
-  bankBalance: number | null
+  balance: number
   isSubaccount?: boolean
   parentAccount?: string | null
   isLocked?: boolean
@@ -28,8 +27,7 @@ export function toAccount(row: Row): Account {
     name: row.name,
     accountType: row.accountType as AccountType,
     detailType: row.detailType,
-    quickBooksBalance: row.openingBalance,
-    bankBalance: row.bankBalance,
+    balance: row.openingBalance,
     isSubaccount: row.isSubaccount,
     parentAccount: row.parentAccount,
     isLocked: row.isLocked,

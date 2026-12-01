@@ -2,12 +2,11 @@
 
 import * as React from "react"
 import {
-  AudioWaveform,
   BookOpen,
   Bot,
-  Command,
+  Building2,
   Frame,
-  GalleryVerticalEnd,
+  LifeBuoy,
   Map,
   PieChart,
   Settings2,
@@ -15,10 +14,9 @@ import {
   Users,
 } from "lucide-react"
 
-import { canManageUsers, hasPermission } from "@/lib/rbac"
+import { canManageUsers, hasPermission, ROLE_LABELS, type Role } from "@/lib/rbac"
 
 import { NavMain } from "@/components/sidebar/nav-main"
-import { NavProjects } from "@/components/sidebar/nav-projects"
 import { NavUser } from "@/components/sidebar/nav-user"
 import { TeamSwitcher } from "@/components/sidebar/team-switcher"
 import {
@@ -31,23 +29,6 @@ import {
 
 // This is sample data.
 const data = {
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
   navMain: [
     {
       title: "Playground",
@@ -173,29 +154,53 @@ export function AppSidebar({
     email: string
     avatar?: string | null
     role?: string | null
+    companyName?: string | null
   }
 }) {
-  const bookmarks = [
-    { title: "Chart of Accounts", url: "/dashboard/chart-of-accounts" },
-    ...(canManageUsers(user.role)
-      ? [{ title: "Team", url: "/dashboard/team" }]
-      : []),
-    ...(hasPermission(user.role, "company:manage")
-      ? [{ title: "Settings", url: "/dashboard/settings" }]
-      : []),
+  const roleLabel =
+    user.role && user.role in ROLE_LABELS
+      ? ROLE_LABELS[user.role as Role]
+      : "Member"
+  const teams = [
+    {
+      name: user.companyName ?? "Personal workspace",
+      logo: Building2,
+      plan: roleLabel,
+    },
   ]
-  const projects = data.projects.filter(
-    (project) => project.name !== "Team" || canManageUsers(user.role)
-  )
+  const canManageCompany = hasPermission(user.role, "company:manage")
+  const links = [
+    {
+      title: "Chart of Accounts",
+      url: "/dashboard/chart-of-accounts",
+      icon: BookOpen,
+    },
+    ...(canManageUsers(user.role)
+      ? [{ title: "Team", url: "/dashboard/team", icon: Users }]
+      : []),
+    ...(canManageCompany
+      ? [{ title: "Settings", url: "/dashboard/settings", icon: Settings2 }]
+      : []),
+    { title: "Support", url: "/dashboard/support", icon: LifeBuoy },
+    ...data.projects
+      .filter((project) => project.url === "#")
+      .map((project) => ({
+        title: project.name,
+        url: project.url,
+        icon: project.icon,
+      })),
+  ]
 
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <TeamSwitcher
+          teams={teams}
+          addHref={canManageCompany ? "/dashboard/team" : "/contact"}
+        />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} bookmarks={bookmarks} />
-        <NavProjects projects={projects} />
+        <NavMain items={data.navMain} links={links} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

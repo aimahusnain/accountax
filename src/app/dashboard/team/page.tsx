@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/sidebar"
 import { auth } from "@/auth"
 import { canManageUsers } from "@/lib/rbac"
+import { getCompanyName } from "@/lib/company"
 import { TeamManager } from "@/components/team-manager"
 import { DashboardTheme, ThemeToggle } from "@/components/dashboard-theme"
 
@@ -43,6 +44,7 @@ export default async function TeamPage() {
     email: session.user.email ?? "",
     avatar: session.user.image,
     role: session.user.role,
+    companyName: await getCompanyName(session.user.companyId),
   }
 
   return (

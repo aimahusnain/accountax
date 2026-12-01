@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react"
-import { Building2, Plus, Users } from "lucide-react"
+import { Building2, UserPlus, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Combobox,
@@ -50,6 +50,8 @@ type TeamUser = {
   role: string
   companyId: string | null
   companyName: string | null
+  pending: boolean
+  invitedAt: string | null
 }
 
 type Company = { id: string; name: string }
@@ -76,7 +78,6 @@ export function TeamManager({ actor }: { actor: Actor }) {
 
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
   const [roleLabel, setRoleLabel] = useState("")
   const [companyName, setCompanyName] = useState("")
   const [saving, setSaving] = useState(false)
@@ -186,13 +187,12 @@ export function TeamManager({ actor }: { actor: Actor }) {
   function resetForm() {
     setName("")
     setEmail("")
-    setPassword("")
     setRoleLabel("")
     setCompanyName("")
     setFormError(null)
   }
 
-  async function createUser(event: FormEvent<HTMLFormElement>) {
+  async function inviteUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saving) return
     setSaving(true)
@@ -205,7 +205,6 @@ export function TeamManager({ actor }: { actor: Actor }) {
       body: JSON.stringify({
         name: name.trim(),
         email: email.trim(),
-        password,
         role: role ?? "viewer",
         companyId: isSuperAdmin
           ? companies.find((c) => c.name === companyName)?.id ?? null
@@ -216,17 +215,50 @@ export function TeamManager({ actor }: { actor: Actor }) {
     setSaving(false)
 
     if (!res.ok) {
-      setFormError(data.error ?? "Could not create user")
+      setFormError(data.error ?? "Could not send invitation")
       return
     }
 
     toast.add({
-      title: "User created",
-      description: `${data.user.name} can now sign in.`,
+      title: "Invitation sent",
+      description: `${data.user.email} will get an email to join.`,
       type: "success",
     })
     setSheetOpen(false)
     resetForm()
+    void load()
+  }
+
+  async function resendInvite(userId: string) {
+    const res = await fetch(`/api/admin/users/${userId}/resend`, {
+      method: "POST",
+    })
+    const data = await res.json().catch(() => null)
+    if (!res.ok) {
+      toast.add({
+        title: "Could not resend invite",
+        description: data?.error ?? "Try again",
+        type: "error",
+      })
+      return
+    }
+    toast.add({ title: "Invitation resent", type: "success" })
+  }
+
+  async function revokeInvite(userId: string) {
+    const res = await fetch(`/api/admin/users/${userId}`, {
+      method: "DELETE",
+    })
+    const data = await res.json().catch(() => null)
+    if (!res.ok) {
+      toast.add({
+        title: "Could not revoke invite",
+        description: data?.error ?? "Try again",
+        type: "error",
+      })
+      return
+    }
+    toast.add({ title: "Invitation revoked", type: "success" })
     void load()
   }
 
@@ -259,6 +291,11 @@ export function TeamManager({ actor }: { actor: Actor }) {
     void load()
   }
 
+  const pendingUsers = users.filter((u) => u.pending)
+  const activeUsers = users.filter((u) => !u.pending)
+  const formatInvitedAt = (value: string | null) =>
+    value ? new Date(value).toLocaleDateString() : "—"
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -268,7 +305,9 @@ export function TeamManager({ actor }: { actor: Actor }) {
             Team &amp; roles
           </h2>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            {users.length} user{users.length === 1 ? "" : "s"}
+            {activeUsers.length} member{activeUsers.length === 1 ? "" : "s"}
+            {pendingUsers.length > 0 &&
+              ` · ${pendingUsers.length} invitation${pendingUsers.length === 1 ? "" : "s"} pending`}
             {isSuperAdmin ? " across all companies" : " in your company"}
           </p>
         </div>
@@ -282,10 +321,84 @@ export function TeamManager({ actor }: { actor: Actor }) {
             <Building2 data-icon="inline-start" /> New company
           </Button>
           <Button type="button" size="sm" onClick={() => setSheetOpen(true)}>
-            <Plus data-icon="inline-start" /> Add user
+            <UserPlus data-icon="inline-start" /> Invite user
           </Button>
         </div>
       </div>
+
+      {!loading && !loadError && pendingUsers.length > 0 && (
+        <section className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="border-b border-border px-4 py-3">
+            <h3 className="text-sm font-semibold text-foreground">
+              Pending invitations
+            </h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              These people haven&apos;t accepted their invite yet.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <th scope="col" className="px-4 py-3">Name</th>
+                  <th scope="col" className="px-4 py-3">Email</th>
+                  <th scope="col" className="px-4 py-3">Company</th>
+                  <th scope="col" className="px-4 py-3">Role</th>
+                  <th scope="col" className="px-4 py-3">Invited</th>
+                  <th scope="col" className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/80">
+                {pendingUsers.map((user) => (
+                  <tr
+                    key={user.id}
+                    className="transition-colors hover:bg-accent/30"
+                  >
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {user.name ?? "—"}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {user.email ?? "—"}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {user.companyName ?? "No company"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex items-center rounded-full border border-border px-2.5 py-1 text-xs font-medium text-foreground">
+                        {ROLE_LABELS[user.role as Role] ?? user.role}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {formatInvitedAt(user.invitedAt)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void resendInvite(user.id)}
+                        >
+                          Resend
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => void revokeInvite(user.id)}
+                        >
+                          Revoke
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <section className="overflow-hidden rounded-2xl border border-border bg-card">
         {loading ? (
@@ -305,9 +418,9 @@ export function TeamManager({ actor }: { actor: Actor }) {
               Retry
             </Button>
           </div>
-        ) : users.length === 0 ? (
+        ) : activeUsers.length === 0 ? (
           <p className="px-4 py-14 text-center text-sm text-muted-foreground">
-            No users yet. Add your first team member.
+            No team members yet. Invite your first teammate.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -321,7 +434,7 @@ export function TeamManager({ actor }: { actor: Actor }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/80">
-                {users.map((user) => {
+                {activeUsers.map((user) => {
                   const isSelf = user.id === actor.id
                   const canEditRole =
                     !isSelf &&
@@ -431,13 +544,13 @@ export function TeamManager({ actor }: { actor: Actor }) {
       >
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>Add user</SheetTitle>
+            <SheetTitle>Invite user</SheetTitle>
             <SheetDescription>
-              Create a login for a team member and assign their role
-              {isSuperAdmin ? " and company" : ""}.
+              We&apos;ll email them a link to set their password and join as{" "}
+              {isSuperAdmin ? "the chosen role and company" : "a member of your company"}.
             </SheetDescription>
           </SheetHeader>
-          <form onSubmit={createUser} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+          <form onSubmit={inviteUser} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="new-user-name">
@@ -462,20 +575,6 @@ export function TeamManager({ actor }: { actor: Actor }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="jane@example.com"
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="new-user-password">
-                  Password <span className="text-destructive">*</span>
-                </FieldLabel>
-                <Input
-                  id="new-user-password"
-                  type="password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 characters"
                 />
               </Field>
               <Field>
@@ -540,7 +639,7 @@ export function TeamManager({ actor }: { actor: Actor }) {
             )}
             <SheetFooter className="mt-auto">
               <Button type="submit" disabled={saving}>
-                {saving ? "Creating…" : "Create user"}
+                {saving ? "Sending…" : "Send invitation"}
               </Button>
             </SheetFooter>
           </form>

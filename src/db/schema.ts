@@ -23,6 +23,10 @@ export const users = sqliteTable("user", {
   companyId: text("company_id").references(() => companies.id, {
     onDelete: "set null",
   }),
+  // Pending invitation: inviteToken is set until the invitee accepts.
+  inviteToken: text("invite_token"),
+  inviteExpiresAt: integer("invite_expires_at", { mode: "timestamp_ms" }),
+  invitedAt: integer("invited_at", { mode: "timestamp_ms" }),
 })
 
 export const accounts = sqliteTable(

@@ -1,0 +1,129 @@
+"use client"
+
+import { useState } from "react"
+import { LifeBuoy } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { toast } from "@/components/ui/toast"
+
+const CATEGORIES = [
+  { value: "General question", label: "General question" },
+  { value: "Bug report", label: "Bug report" },
+  { value: "Feature request", label: "Feature request" },
+  { value: "Billing", label: "Billing" },
+] as const
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 px-3 py-1 text-base transition-[color,box-shadow,background-color] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 md:text-sm"
+
+export function SupportForm({
+  name,
+  email,
+  companyName,
+}: {
+  name: string
+  email: string
+  companyName?: string | null
+}) {
+  const [sending, setSending] = useState(false)
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (sending) return
+    setSending(true)
+
+    const data = new FormData(event.currentTarget)
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        email,
+        companyCode: companyName ?? "",
+        category: data.get("category"),
+        subject: data.get("subject"),
+        message: data.get("message"),
+      }),
+    })
+    const body = await res.json().catch(() => null)
+    setSending(false)
+
+    if (!res.ok) {
+      toast.add({
+        title: "Could not send message",
+        description: body?.error ?? "Try again in a moment.",
+        type: "error",
+      })
+      return
+    }
+
+    toast.add({
+      title: "Message sent",
+      description: "Our support team will get back to you within a day.",
+      type: "success",
+    })
+    event.currentTarget.reset()
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <LifeBuoy aria-hidden="true" className="size-4 text-muted-foreground" />
+          Contact support
+        </h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          Sending as {email}
+          {companyName ? ` · ${companyName}` : ""}. We reply within a day.
+        </p>
+      </div>
+
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <FieldGroup className="grid gap-4 sm:grid-cols-2">
+          <Field>
+            <FieldLabel htmlFor="support-category">Category</FieldLabel>
+            <select
+              id="support-category"
+              name="category"
+              defaultValue="General question"
+              className={selectClass}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="support-subject">Subject</FieldLabel>
+            <Input
+              id="support-subject"
+              name="subject"
+              required
+              maxLength={200}
+              placeholder="e.g. Can't import bank transactions"
+            />
+          </Field>
+          <Field className="sm:col-span-2">
+            <FieldLabel htmlFor="support-message">Message</FieldLabel>
+            <Textarea
+              id="support-message"
+              name="message"
+              required
+              rows={6}
+              placeholder="Describe what you need help with…"
+            />
+          </Field>
+        </FieldGroup>
+        <div className="mt-5 flex justify-end">
+          <Button type="submit" disabled={sending}>
+            {sending ? "Sending…" : "Send message"}
+          </Button>
+        </div>
+      </section>
+    </form>
+  )
+}

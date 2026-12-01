@@ -4,6 +4,7 @@ import { auth } from "@/auth"
 import { db } from "@/db"
 import { companies, users } from "@/db/schema"
 import { canAssignRole, hasPermission, isRole } from "@/lib/rbac"
+import { isPendingInvite } from "@/lib/invites"
 
 export async function PATCH(
   req: Request,
@@ -115,4 +116,60 @@ export async function PATCH(
   }
 
   return NextResponse.json({ user: row })
+}
+
+// Revokes a pending invitation. Active users cannot be deleted here.
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await auth()
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+  if (!hasPermission(session.user.role, "users:manage")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+
+  const { id } = await params
+
+  const [target] = await db
+    .select({
+      id: users.id,
+      role: users.role,
+      companyId: users.companyId,
+      inviteToken: users.inviteToken,
+    })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1)
+
+  if (!target) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 })
+  }
+  if (target.id === session.user.id) {
+    return NextResponse.json(
+      { error: "You cannot revoke your own account" },
+      { status: 400 }
+    )
+  }
+  if (target.role === "super_admin" && session.user.role !== "super_admin") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+  if (
+    session.user.role === "company_admin" &&
+    target.companyId !== session.user.companyId
+  ) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+  if (!isPendingInvite(target)) {
+    return NextResponse.json(
+      { error: "Only pending invitations can be revoked" },
+      { status: 400 }
+    )
+  }
+
+  await db.delete(users).where(eq(users.id, id))
+
+  return NextResponse.json({ success: true })
 }

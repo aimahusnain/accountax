@@ -23,6 +23,7 @@ import { chartOfAccounts } from "@/db/schema"
 import { toAccount } from "@/lib/accounts"
 import { hasPermission } from "@/lib/rbac"
 import { getAccountLimits } from "@/lib/settings"
+import { getCompanyName } from "@/lib/company"
 import { ChartOfAccountsDashboard } from "@/components/chart-of-accounts"
 import { DashboardTheme, ThemeToggle } from "@/components/dashboard-theme"
 
@@ -47,6 +48,7 @@ export default async function AccountsPage() {
     email: session.user.email ?? "",
     avatar: session.user.image,
     role: session.user.role,
+    companyName: await getCompanyName(session.user.companyId),
   }
 
   const rows = await db

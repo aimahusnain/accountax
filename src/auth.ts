@@ -54,6 +54,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    async signIn({ user, account }) {
+      // Accounts are provisioned via /api/register (admin key only).
+      // Block OAuth sign-ins for unknown emails so the adapter can't
+      // auto-create users and bypass that flow.
+      if (account?.provider !== "credentials") {
+        const email = user.email?.trim().toLowerCase()
+        if (!email) return false
+        const [existing] = await db
+          .select({ id: users.id, inviteToken: users.inviteToken })
+          .from(users)
+          .where(eq(users.email, email))
+          .limit(1)
+        // Unknown emails and unaccepted invitations are both blocked.
+        if (!existing || existing.inviteToken) return false
+      }
+      return true
+    },
     session({ session, user }) {
       if (session.user) {
         const dbUser = user as typeof user & {
