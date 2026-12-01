@@ -12,7 +12,10 @@ import {
   PieChart,
   Settings2,
   SquareTerminal,
+  Users,
 } from "lucide-react"
+
+import { canManageUsers, hasPermission } from "@/lib/rbac"
 
 import { NavMain } from "@/components/sidebar/nav-main"
 import { NavProjects } from "@/components/sidebar/nav-projects"
@@ -139,6 +142,11 @@ const data = {
       icon: BookOpen,
     },
     {
+      name: "Team",
+      url: "/dashboard/team",
+      icon: Users,
+    },
+    {
       name: "Design Engineering",
       url: "#",
       icon: Frame,
@@ -164,16 +172,30 @@ export function AppSidebar({
     name: string
     email: string
     avatar?: string | null
+    role?: string | null
   }
 }) {
+  const bookmarks = [
+    { title: "Chart of Accounts", url: "/dashboard/chart-of-accounts" },
+    ...(canManageUsers(user.role)
+      ? [{ title: "Team", url: "/dashboard/team" }]
+      : []),
+    ...(hasPermission(user.role, "company:manage")
+      ? [{ title: "Settings", url: "/dashboard/settings" }]
+      : []),
+  ]
+  const projects = data.projects.filter(
+    (project) => project.name !== "Team" || canManageUsers(user.role)
+  )
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        <NavMain items={data.navMain} bookmarks={bookmarks} />
+        <NavProjects projects={projects} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

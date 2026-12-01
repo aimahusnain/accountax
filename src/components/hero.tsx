@@ -65,10 +65,10 @@ export default function Page() {
                 Book free demo
               </a>
               <a
-                href="/contact"
+                href="/sign-in"
                 className="inline-flex min-h-11 items-center justify-center border border-white/25 px-6 text-[13px] font-semibold text-white transition-colors hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                Book a demo
+                Sign In
               </a>
             </div>
             <div className="flex items-center gap-3 pt-0.5">

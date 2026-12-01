@@ -9,3 +9,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 ## Try to use shadcn/ui from /components/ui folder where possible and follow the existing code style.
+## Use toast to give notifications to the user.

@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { ChevronRight, type LucideIcon } from "lucide-react"
 
 import {
@@ -20,6 +21,7 @@ import {
 
 export function NavMain({
   items,
+  bookmarks = [],
 }: {
   items: {
     title: string
@@ -31,10 +33,15 @@ export function NavMain({
       url: string
     }[]
   }[]
+  bookmarks?: {
+    title: string
+    url: string
+  }[]
 }) {
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel>Platform</SidebarGroupLabel>
+    <>
+      <SidebarGroup>
+        <SidebarGroupLabel>Your Books</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <Collapsible
@@ -66,6 +73,27 @@ export function NavMain({
           </Collapsible>
         ))}
       </SidebarMenu>
-    </SidebarGroup>
+      </SidebarGroup>
+      {bookmarks.length > 0 && (
+        <SidebarGroup>
+          <SidebarGroupLabel>Bookmarks</SidebarGroupLabel>
+          <SidebarMenu>
+            {bookmarks.map((bookmark) => (
+              <SidebarMenuItem key={bookmark.title}>
+                <SidebarMenuButton
+                  tooltip={bookmark.title}
+                  render={
+                    bookmark.url === "#" ? undefined : <Link href={bookmark.url} />
+                  }
+                  disabled={bookmark.url === "#"}
+                >
+                  <span>{bookmark.title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      )}
+    </>
   )
 }

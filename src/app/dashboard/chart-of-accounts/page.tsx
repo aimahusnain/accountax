@@ -21,6 +21,8 @@ import { auth } from "@/auth"
 import { db } from "@/db"
 import { chartOfAccounts } from "@/db/schema"
 import { toAccount } from "@/lib/accounts"
+import { hasPermission } from "@/lib/rbac"
+import { getAccountLimits } from "@/lib/settings"
 import { ChartOfAccountsDashboard } from "@/components/chart-of-accounts"
 import { DashboardTheme, ThemeToggle } from "@/components/dashboard-theme"
 
@@ -37,10 +39,14 @@ export default async function AccountsPage() {
   if (!session?.user?.id) {
     redirect("/sign-in")
   }
+  if (!hasPermission(session.user.role, "accounts:read")) {
+    redirect("/dashboard")
+  }
   const user = {
     name: session.user.name ?? "User",
     email: session.user.email ?? "",
     avatar: session.user.image,
+    role: session.user.role,
   }
 
   const rows = await db
@@ -50,6 +56,7 @@ export default async function AccountsPage() {
     .orderBy(asc(chartOfAccounts.code), asc(chartOfAccounts.name))
 
   const accounts = rows.map(toAccount)
+  const limits = await getAccountLimits()
 
   return (
     <DashboardTheme>
@@ -81,7 +88,14 @@ export default async function AccountsPage() {
           </header>
           <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
             <div className="w-full px-5">
-              <ChartOfAccountsDashboard initialAccounts={accounts} />
+              <ChartOfAccountsDashboard
+                initialAccounts={accounts}
+                canWrite={hasPermission(session.user.role, "accounts:write")}
+                maxDepth={limits.maxDepth}
+                maxNameLength={limits.maxNameLength}
+                maxCodeLength={limits.maxCodeLength}
+                maxDescriptionLength={limits.maxDescriptionLength}
+              />
             </div>
           </div>
         </SidebarInset>

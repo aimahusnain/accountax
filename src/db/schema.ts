@@ -1,5 +1,15 @@
 import { integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
+export const companies = sqliteTable("companies", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+})
+
 export const users = sqliteTable("user", {
   id: text("id")
     .primaryKey()
@@ -9,6 +19,10 @@ export const users = sqliteTable("user", {
   emailVerified: integer("emailVerified", { mode: "timestamp_ms" }),
   image: text("image"),
   password: text("password"),
+  role: text("role").notNull().default("viewer"),
+  companyId: text("company_id").references(() => companies.id, {
+    onDelete: "set null",
+  }),
 })
 
 export const accounts = sqliteTable(
@@ -60,6 +74,14 @@ export const chartOfAccounts = sqliteTable("chart_of_accounts", {
   balanceAsOf: text("balance_as_of"),
   description: text("description"),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+})
+
+export const appSettings = sqliteTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
 })

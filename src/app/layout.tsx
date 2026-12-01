@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteHeaderWithSession } from "@/components/site-header-server";
 import { Footer } from "@/components/footer";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/toast";
 import { Suspense } from "react";
 
 const instrumentSans = Instrument_Sans({subsets:['latin'],variable:'--font-sans'});
@@ -35,7 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<SiteHeader user={null} />}>
           <SiteHeaderWithSession />
         </Suspense>
-        <TooltipProvider>{children}</TooltipProvider>
+        <Toaster>
+          <TooltipProvider>{children}</TooltipProvider>
+        </Toaster>
         <Footer />
       </body>
     </html>

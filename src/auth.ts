@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs"
 import { eq } from "drizzle-orm"
 import { db } from "@/db"
 import { accounts, sessions, users, verificationTokens } from "@/db/schema"
+import { isRole } from "@/lib/rbac"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: DrizzleAdapter(db, {
@@ -55,7 +56,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     session({ session, user }) {
       if (session.user) {
+        const dbUser = user as typeof user & {
+          role?: string
+          companyId?: string | null
+        }
         session.user.id = user.id
+        session.user.role = isRole(dbUser.role) ? dbUser.role : "viewer"
+        session.user.companyId = dbUser.companyId ?? null
       }
       return session
     },
