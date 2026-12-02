@@ -3,6 +3,15 @@
 import { useState } from "react"
 import { LifeBuoy } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxInputGroup,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@/components/ui/combobox"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -15,9 +24,6 @@ const CATEGORIES = [
   { value: "Billing", label: "Billing" },
 ] as const
 
-const selectClass =
-  "h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 px-3 py-1 text-base transition-[color,box-shadow,background-color] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 md:text-sm"
-
 export function SupportForm({
   name,
   email,
@@ -28,6 +34,7 @@ export function SupportForm({
   companyName?: string | null
 }) {
   const [sending, setSending] = useState(false)
+  const [category, setCategory] = useState<string>(CATEGORIES[0].value)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -42,7 +49,7 @@ export function SupportForm({
         name,
         email,
         companyCode: companyName ?? "",
-        category: data.get("category"),
+        category,
         subject: data.get("subject"),
         message: data.get("message"),
       }),
@@ -84,18 +91,30 @@ export function SupportForm({
         <FieldGroup className="grid gap-4 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="support-category">Category</FieldLabel>
-            <select
-              id="support-category"
-              name="category"
-              defaultValue="General question"
-              className={selectClass}
+            <Combobox
+              items={CATEGORIES.map((c) => c.value)}
+              value={category}
+              onValueChange={(value) => {
+                if (value) setCategory(value)
+              }}
             >
-              {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+              <ComboboxInputGroup>
+                <ComboboxInput
+                  id="support-category"
+                  placeholder="Select a category"
+                />
+                <ComboboxTrigger aria-label="Category options" />
+              </ComboboxInputGroup>
+              <ComboboxContent>
+                <ComboboxList>
+                  {(option: string) => (
+                    <ComboboxItem key={option} value={option}>
+                      {option}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
           </Field>
           <Field>
             <FieldLabel htmlFor="support-subject">Subject</FieldLabel>

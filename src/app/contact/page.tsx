@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 const contactOptions = [
   {
     label: "Email",
-    detail: "hello@afternoon.studio",
-    href: "mailto:hello@afternoon.studio",
+    detail: "aimahusnain@gmail.com",
+    href: "mailto:aimahusnain@gmail.com",
     Icon: Mail,
   },
   {
@@ -25,7 +25,7 @@ const contactOptions = [
   {
     label: "Chat",
     detail: "Weekdays, 9 to 5",
-    href: "mailto:hello@afternoon.studio?subject=Chat%20with%20the%20team",
+    href: "mailto:aimahusnain@gmail.com?subject=Chat%20with%20the%20team",
     Icon: MessageCircle,
   },
   {

@@ -1,6 +1,7 @@
 "use client"
 
-import { ChevronsUpDown, LogOut, Moon, Sun } from "lucide-react"
+import Link from "next/link"
+import { ChevronsUpDown, LifeBuoy, LogOut, Moon, Sun, User } from "lucide-react"
 import { signOut } from "next-auth/react"
 
 import { useDashboardTheme } from "@/components/dashboard-theme"
@@ -88,6 +89,18 @@ export function NavUser({
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuItem
+              render={<Link href="/dashboard/profile" />}
+            >
+              <User />
+              Profile settings
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              render={<Link href="/dashboard/support" />}
+            >
+              <LifeBuoy />
+              Support
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={toggle}>
               {dark ? <Sun /> : <Moon />}
               {dark ? "Light mode" : "Dark mode"}

@@ -90,3 +90,56 @@ export async function sendInviteEmail({
   })
 }
 
+export async function sendPermissionUpdateEmail({
+  to,
+  recipientName,
+  updaterEmail,
+  companyName,
+}: {
+  to: string
+  recipientName: string
+  updaterEmail: string
+  companyName: string | null
+}) {
+  const safeName = escapeHtml(recipientName || to)
+  const safeUpdater = escapeHtml(updaterEmail)
+  const safeCompany = companyName ? escapeHtml(companyName) : "AccounTax"
+
+  await transporter.sendMail({
+    from: `"AccounTax" <${process.env.EMAIL_USER}>`,
+    to,
+    subject: "Your permissions have been updated",
+    html: `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+      <header style="background-color: #151515; padding: 20px; text-align: center;">
+        <h1 style="font-size: 20px; color: #ffffff; margin: 0;">Your Permissions Have Been Updated</h1>
+      </header>
+      <div style="padding: 20px;">
+        <p style="font-size: 16px; color: #333;">Hello, ${safeName}!</p>
+        <p style="font-size: 16px; color: #333;">
+          We wanted to inform you that your permissions on ${safeCompany} have been updated.
+        </p>
+        <p style="font-size: 16px; color: #333;">
+          Updated By: <a href="mailto:${safeUpdater}" style="color: #151515;">${safeUpdater}</a>
+        </p>
+        <p style="font-size: 16px; color: #333;">
+          Please review your account to see the changes and ensure everything is as expected.
+        </p>
+        <p style="font-size: 16px; color: #333;">
+          If you did not expect this change or have any questions, please contact our support team immediately.
+        </p>
+        <p style="font-size: 16px; color: #333;">
+          Thank you for being a valued member of ${safeCompany}.
+        </p>
+        <p style="font-size: 16px; color: #333;">
+          Best regards,<br>The AccounTax Team
+        </p>
+      </div>
+      <footer style="background-color: #f5f5f5; padding: 10px; text-align: center;">
+        <p style="font-size: 14px; color: #999; margin: 0;">&copy; ${new Date().getFullYear()} AccounTax. All rights reserved.</p>
+      </footer>
+    </div>
+    `,
+  })
+}
+

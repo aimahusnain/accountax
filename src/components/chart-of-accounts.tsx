@@ -784,7 +784,7 @@ export function ChartOfAccountsDashboard({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left text-sm sm:min-w-[720px]">
+            <table className="w-full min-w-160 border-collapse text-left text-sm sm:min-w-180">
               <thead className="bg-background/70 text-xs font-medium text-muted-foreground">
                 <tr className="border-b border-border">
                   <th scope="col" className="w-10 px-3 py-3.5 sm:w-12 sm:px-4">

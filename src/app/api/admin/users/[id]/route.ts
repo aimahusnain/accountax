@@ -4,7 +4,7 @@ import { auth } from "@/auth"
 import { db } from "@/db"
 import { companies, users } from "@/db/schema"
 import { canAssignRole, hasPermission, isRole } from "@/lib/rbac"
-import { isPendingInvite } from "@/lib/invites"
+import { isPendingInvite, sendPermissionUpdateEmail } from "@/lib/invites"
 
 export async function PATCH(
   req: Request,
@@ -113,6 +113,31 @@ export async function PATCH(
 
   if (!row) {
     return NextResponse.json({ error: "User not found" }, { status: 404 })
+  }
+
+  if (
+    updates.role &&
+    updates.role !== target.role &&
+    row.email &&
+    session.user.email
+  ) {
+    try {
+      const [company] = row.companyId
+        ? await db
+            .select({ name: companies.name })
+            .from(companies)
+            .where(eq(companies.id, row.companyId))
+            .limit(1)
+        : []
+      await sendPermissionUpdateEmail({
+        to: row.email,
+        recipientName: row.name ?? row.email,
+        updaterEmail: session.user.email,
+        companyName: company?.name ?? null,
+      })
+    } catch (err) {
+      console.error("Failed to send permission update email", err)
+    }
   }
 
   return NextResponse.json({ user: row })
